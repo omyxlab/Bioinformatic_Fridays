@@ -1,71 +1,188 @@
-# Lesson 2 - Fundamentals and Basic Commands
+# Lesson 2 — Fundamentals and Basic Commands
 
 ## Learning Objectives
-- Explain why the Linux CLI is central to bioinformatics workflows.
-- Navigate the filesystem with absolute and relative paths.
-- Inspect files safely using `less`, `head`, and `tail`.
-- Use core commands to copy, move, and remove files in a controlled workspace.
-- Count and search within FASTQ files using `wc` and `grep`.
-- Apply WSL-specific tips for file locations and performance.
+- Read the structure of a command: the program, its options, and its arguments
+- Find out where you are and what is around you with `pwd` and `ls`
+- Move between directories with `cd`
+- Look inside files with `cat`, `head`, `tail`, `less`, and `wc`
+- Search a file for a pattern with `grep`
+- Create, copy, move, and delete files and directories with `mkdir`, `cp`, `mv`, and `rm`
+- Use tab completion, command history, and `--help` to work faster and get unstuck
 
 ## Conceptual Overview
-Linux is designed around small tools that do one job well and can be combined. In bioinformatics, datasets are large and automated pipelines are common, so the command line is faster, more reproducible, and often required by analysis tools.
 
-The filesystem is a tree rooted at `/`. Your home directory (`$HOME`) is your personal workspace. Paths can be absolute (start with `/`) or relative (start from your current directory). In WSL, Windows drives appear under `/mnt`, so your Windows `C:` drive is `/mnt/c`.
+[Lesson 1](Lesson_1_How_Linux_Works.md) gave you the picture of how Linux is organised. This lesson is where you start typing. By the end you will be able to find your way around the course data, look inside sequencing files, and manage your own files.
 
-WSL notes:
-- Performance is usually better when you keep bioinformatics data inside the Linux filesystem (e.g., under `/home/...`) instead of `/mnt/c`.
-- Windows and Linux line endings differ; most bioinformatics tools expect Linux line endings.
-- Use Linux paths in commands, even when the data started on Windows.
+### The shape of a command
+
+Almost every command has the same three parts, separated by spaces:
+
+```
+ls   -l   Training/long_reads
+|    |    |
+|    |    `-- argument: what to act on (a file or a directory)
+|    `------- option: changes how the command behaves
+`------------ command: the program to run
+```
+
+A few rules apply everywhere:
+
+- **Spaces separate the parts.** `ls -l` is two words. `ls-l` is one word, and Linux will not understand it.
+- **Capital letters matter.** `ls` works; `LS` does not. `Training` and `training` are different names.
+- **Options start with a dash.** A short option is one letter (`-l`) and a long one is a word (`--help`). Short options can be joined: `-lh` means `-l` and `-h`.
+- **Silence means success.** Most commands print nothing when they work. You only hear about it when something goes wrong.
+
+### Where these lessons start
+
+Every lesson in this module starts from the folder you made in [Module 0](../Module_00_Getting_Ready/README.md): `~/Bioinformatic_Fridays`, with the course data in a folder called `Training` inside it. The `~` is shorthand for your home directory (see Lesson 1). Begin each session with:
+
+```bash
+cd ~/Bioinformatic_Fridays
+```
+
+Paths such as `Training/long_reads` are then read from that folder. [Lesson 3](Lesson_3_Absolute_and_Relative_Paths.md) explains exactly how that works. Until then, if a command says `No such file or directory`, the first thing to check is that you are in the right folder.
+
+> **On WSL (your own machine):** Keep your data in your Linux home directory, as you did in Module 0, and not under `/mnt/c`. Linux reads files in its own home much faster. Remember that `/mnt/c` is your real Windows drive, so be careful with `rm` there.
+>
+> **On TLJH (shared server):** The commands are identical. The course data should be at `~/Bioinformatic_Fridays/Training`. If your facilitator put it somewhere else, use that location in place of `Training` in the examples.
+
+### Shortcuts that save time
+
+Learn these first. They make the command line far less tiring.
+
+| Keys | What they do |
+|------|--------------|
+| **Tab** | Completes a file or directory name. Type `ls Tra` and press Tab to get `ls Training/`. Press Tab twice to see all the choices. It also prevents typos |
+| **Up arrow** and **Down arrow** | Step back and forward through the commands you have already typed |
+| `history` | Lists your recent commands |
+| **Ctrl+C** | Stops a command that is running. Use it when something runs too long or prints too much |
+| `q` | Quits programs that show a page at a time, such as `less` and `man` |
+| `clear` or **Ctrl+L** | Clears the screen |
+| **Ctrl+Shift+V** | Pastes text into most terminals. In Windows Terminal, right-clicking also pastes |
 
 ## Worked Examples
 
 ### 1) Where am I?
-`pwd` prints the absolute path to your current directory.
+
+`cd` changes directory. `~` stands for your home, so this takes you to the course folder. `pwd` ("print working directory") shows where you are now.
+
 ```bash
+cd ~/Bioinformatic_Fridays
 pwd
+```
+Output (your username will differ):
+```
+/home/yourname/Bioinformatic_Fridays
+```
+
+`ls` lists what is in the current directory.
+
+```bash
+ls
 ```
 Output:
 ```
-/mnt/c/Users/WAVECU001/Documents/Bioinformatic_Fridays
+Training  reference
 ```
 
-### 2) List folders and files
-`ls` lists the contents of a directory.
+You will always see `Training`. You will see `reference` if you did the download in Module 1, Lesson 4.
+
+### 2) Look inside a directory
+
+`ls` followed by a directory name lists that directory instead.
+
 ```bash
 ls Training
 ```
 Output:
 ```
-long_reads
-short_reads
+long_reads  short_reads
 ```
 
-`ls -l` uses the `-l` option for a long listing with permissions, size, and timestamps.
+The option `-l` gives a long listing, with one file per line and details about each. The `*` is a [**wildcard**](../GLOSSARY.md#wildcard): it matches any run of characters, so `*.fastq` means "every name that ends in `.fastq`".
+
 ```bash
-ls -l Training/short_reads/paired
+ls -l Training/short_reads/paired/*.fastq
 ```
 Output:
 ```
-total 109600
-drwxrwxrwx 1 bodeoni bodeoni     4096 Jan 16 16:45 SRR1553607
--rwxrwxrwx 1 bodeoni bodeoni 56113290 Jan 16 11:34 SRR1553607_1.fastq
--rwxrwxrwx 1 bodeoni bodeoni 56113290 Jan 16 11:34 SRR1553607_2.fastq
+-rwxr-xr-x 1 yourname yourname 56113290 Jan 16  2026 Training/short_reads/paired/SRR1553607_1.fastq
+-rwxr-xr-x 1 yourname yourname 56113290 Jan 16  2026 Training/short_reads/paired/SRR1553607_2.fastq
 ```
 
-### 3) Change directories with `cd`
-`cd` changes your current directory. `pwd` confirms where you are.
+Reading across each line: the permissions (`-rwxr-xr-x`, explained in [Lesson 5](Lesson_5_Permissions.md)), the number of links, the owner, the group, the size **in bytes**, the date last changed, and the name.
+
+Large byte counts are hard to read. Add `-h` ("human-readable") to show sizes in K, M, and G:
+
+```bash
+ls -lh Training/long_reads
+```
+Output:
+```
+total 57M
+-rwxr-xr-x 1 yourname yourname  25M Jul 12  2024 barcode57.fastq
+-rwxr-xr-x 1 yourname yourname  28M Jul 12  2024 barcode58.fastq
+-rwxr-xr-x 1 yourname yourname 4.8M Jun 11  2025 sample3.fastq
+```
+
+> **Note:** The permissions you see on the course files may differ slightly from these (for example `-rw-r--r--`), depending on how your copy was unpacked. That does not matter for this lesson.
+
+### 3) Move around with `cd`
+
+Go down into a directory by giving its name:
+
 ```bash
 cd Training/short_reads/paired
 pwd
 ```
 Output:
 ```
-/mnt/c/Users/WAVECU001/Documents/Bioinformatic_Fridays/Training/short_reads/paired
+/home/yourname/Bioinformatic_Fridays/Training/short_reads/paired
 ```
 
-### 4) Inspect FASTQ safely
-`head -n 8` uses the `-n` option to show the first 8 lines.
+`..` means "the directory above this one". Go up one level:
+
+```bash
+cd ..
+pwd
+```
+Output:
+```
+/home/yourname/Bioinformatic_Fridays/Training/short_reads
+```
+
+`cd` with only `~` (or with nothing at all) takes you straight home from anywhere:
+
+```bash
+cd ~
+pwd
+```
+Output:
+```
+/home/yourname
+```
+
+`cd -` takes you back to the directory you were in before. It prints where it took you:
+
+```bash
+cd -
+```
+Output:
+```
+/home/yourname/Bioinformatic_Fridays/Training/short_reads
+```
+
+Return to the course folder before the next example:
+
+```bash
+cd ~/Bioinformatic_Fridays
+```
+No output is expected when this command succeeds.
+
+### 4) Look inside files
+
+Sequencing files are far too big to open in an editor, so you look at pieces of them. `head` shows the start of a file, and `-n 8` asks for 8 lines. A FASTQ read is 4 lines, so this shows two reads:
+
 ```bash
 head -n 8 Training/short_reads/paired/SRR1553607_1.fastq
 ```
@@ -81,7 +198,8 @@ GGTGTAAGCACAGTACTCGGCCCACATCGCCTTTGTGTTAATGAAGTTTGGGTATCAACTTTCATCCCCAATCTTCCGTG
 ?@;BDDDDFHFHFFFGIIGHIIJJGJIGIJIIIIGDGGGHEIGJIIIGIIHJ5@FGHJJIEGGEEHHFFFFFFEEDEDCBB?CCDDD?CDDDDECDCB@>C
 ```
 
-`tail -n 4` uses the `-n` option to show the last 4 lines.
+`tail` shows the end of a file. This is the last read in the file:
+
 ```bash
 tail -n 4 Training/short_reads/paired/SRR1553607_1.fastq
 ```
@@ -93,14 +211,8 @@ CTCGGGTTCCGCACGGTCACCACAACCTCGTTGCCCTCGCCCGCCGCGCGGGCCCACCTGAGCTGGCTGGCCGATTTCTC
 CCCFFFDDHHDFHIJIHHGIJJJJJIJJJIIJJJIJJJGJJJGIHFCD@B@BDDDDDBDDDDDDDDDDDDDDDBDDDCEDDDBDBDDDDDDBDDDDBDCDD
 ```
 
-### 5) Browse with `less`
-`less` opens a scrollable viewer for large files. Press `q` to quit. No output appears because it is interactive.
-```bash
-less Training/long_reads/barcode57.fastq
-```
+`cat` prints a whole file to the screen. Use it only on **small** files. This one is a short script of download commands:
 
-### 6) View a small text file with `cat`
-`cat` prints an entire small file to the screen.
 ```bash
 cat Training/short_reads/unpaired/download.sh
 ```
@@ -116,8 +228,18 @@ curl -L ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR112/010/SRR11282410/SRR11282410.fa
 curl -L ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR112/011/SRR11282411/SRR11282411.fastq.gz -o SRR11282411_Healthy.fastq.gz
 ```
 
-### 7) Count lines in a FASTQ
-`wc -l` uses the `-l` option to count lines. FASTQ has 4 lines per read, so divide the line count by 4 to estimate reads.
+> **Warning:** Do not `cat` a FASTQ file. It would flood your screen with hundreds of thousands of lines. If that happens, press **Ctrl+C** to stop it.
+
+`less` opens a file in a viewer that shows one screen at a time, which is the right tool for large files. It is interactive, so there is no output to show here:
+
+```bash
+less Training/long_reads/barcode57.fastq
+```
+
+Inside `less`: **Space** moves down a page, **b** moves back a page, `/` followed by a word searches for it (then **n** jumps to the next match), and **q** quits.
+
+`wc -l` counts lines. FASTQ uses 4 lines per read, so divide by 4 to get the number of reads:
+
 ```bash
 wc -l Training/short_reads/paired/SRR1553607_1.fastq
 ```
@@ -126,8 +248,12 @@ Output:
 813780 Training/short_reads/paired/SRR1553607_1.fastq
 ```
 
-### 8) Search within a file
-`grep -m 2` uses the `-m` option to stop after 2 matches. `^@` means the line starts with `@`.
+813,780 lines divided by 4 is 203,445 reads.
+
+### 5) Search inside a file with `grep`
+
+`grep` prints the lines of a file that contain a pattern. Here `-m 2` stops after 2 matches, and `^` means "at the start of the line". The `\.` means a literal dot (a plain `.` would match any character).
+
 ```bash
 grep -m 2 "^@SRR1553607\." Training/short_reads/paired/SRR1553607_1.fastq
 ```
@@ -137,76 +263,156 @@ Output:
 @SRR1553607.2 2 length=101
 ```
 
-### 9) Safe workspace edits
-`mkdir -p` uses the `-p` option to create parent folders if they do not exist.
-No output is expected when it succeeds.
+With `-c`, `grep` counts the matching lines instead of printing them. This counts the reads:
+
 ```bash
-mkdir -p Module_02_Linux/workspace
+grep -c "^@SRR1553607\." Training/short_reads/paired/SRR1553607_1.fastq
+```
+Output:
+```
+203445
 ```
 
-`cp` copies a file, and `mv` renames or moves a file.
-No output is expected when these commands succeed.
+Both methods agree. As you saw in [Module 1, Lesson 4](../Module_01_Bioinformatics_Foundations/Lesson_4_File_Formats.md), searching for `^@` alone would **over**-count, because quality lines can also start with `@`.
+
+### 6) Make, copy, move, and delete files
+
+Practise in a folder of your own so that you cannot damage the course data. `mkdir -p` makes a directory (the `-p` means "no error if it already exists").
+
 ```bash
-cp Training/short_reads/unpaired/download.sh Module_02_Linux/workspace/
-mv Module_02_Linux/workspace/download.sh Module_02_Linux/workspace/download_script.sh
+mkdir -p workspace
+```
+No output is expected when this command succeeds.
+
+`cp` copies a file: `cp source destination`.
+
+```bash
+cp Training/short_reads/unpaired/download.sh workspace/
+ls workspace
+```
+Output:
+```
+download.sh
 ```
 
-`rm` deletes a file permanently, so double-check the path before you run it.
+`mv` moves a file, or renames it if the destination is a new name in the same place:
+
 ```bash
-rm Module_02_Linux/workspace/download_script.sh
+mv workspace/download.sh workspace/download_script.sh
+ls workspace
 ```
+Output:
+```
+download_script.sh
+```
+
+`rm` removes a file:
+
+```bash
+rm workspace/download_script.sh
+ls workspace
+```
+No output is expected from either command. The folder is now empty, so `ls` prints nothing.
+
+> **Warning:** `rm` is permanent. There is no recycle bin and no undo, and it does not ask first. Check the name before you press Enter. To delete a whole directory and everything in it you need `rm -r`, which is even more dangerous. When in doubt, use `rm -i`, which asks before each deletion.
+
+### 7) Get help
+
+Every command can describe itself. `--help` prints a summary of its options. Here `| head -n 5` keeps only the first five lines (the `|` is explained in [Lesson 4](Lesson_4_Text_Processing_and_Pipes.md)):
+
+```bash
+ls --help | head -n 5
+```
+Output:
+```
+Usage: ls [OPTION]... [FILE]...
+List information about the FILEs (the current directory by default).
+Sort entries alphabetically if none of -cftuvSUX nor --sort is specified.
+
+Mandatory arguments to long options are mandatory for short options too.
+```
+
+Many systems also have a full manual: `man ls` opens it (press **q** to leave). If it says `No manual entry` or `command not found`, use `--help` instead.
+
+### Common problems
+
+| What you see | What it usually means | What to do |
+|--------------|----------------------|------------|
+| `No such file or directory` | A typo in the name, or you are in the wrong folder | Run `pwd` to see where you are and `ls` to see what is there. Use Tab to complete names |
+| `command not found` | A typo in the command name, or the tool is not installed | Check the spelling. Ubuntu may suggest the right command |
+| The terminal seems frozen, or scrolls endlessly | A command is still running, or you printed a huge file | Press **Ctrl+C**. If you are in `less` or `man`, press **q** |
+| `Permission denied` | The system is protecting a file | Read [Lesson 5](Lesson_5_Permissions.md) before trying again |
+| The prompt shows `>` and nothing happens | You opened a quote and never closed it | Press **Ctrl+C** and retype the command |
 
 ## Exercises
-1) Use `pwd` and `ls` to navigate into `Training/long_reads`. What is the name of one FASTQ file you see there?
 
-2) Use `head -n 4` to inspect the first read in `Training/long_reads/barcode57.fastq`. What does the header line start with?
+1) Starting from your home directory, change to the course folder. Use `pwd` and `ls` to confirm where you are. What do you see?
 
-3) Use `tail -n 4` on the same file. Compare the first and last header lines. What looks similar or different?
+2) List the files in `Training/long_reads` with human-readable sizes. Which file is the largest?
 
-4) Use `wc -l` on `Training/short_reads/paired/SRR1553607_2.fastq`. Expected output: `813780 Training/short_reads/paired/SRR1553607_2.fastq`.
+3) Use `head -n 1` on `Training/long_reads/barcode58.fastq`. What does the header line start with?
 
-5) Use `grep -m 1 "^@"` on `Training/short_reads/paired/SRR1553607_2.fastq`. What does the first header line look like?
+4) Use `tail -n 4` on `Training/short_reads/paired/SRR1553607_2.fastq`. Compare the last read's name with the last read in `SRR1553607_1.fastq` (Example 4). What do you notice?
 
-6) Create a workspace inside `Module_02_Linux/` and copy `Training/short_reads/unpaired/download.sh` into it with a new name of your choice.
+5) Use `wc -l` on `Training/short_reads/paired/SRR1553607_2.fastq`. How many reads is that?
 
-7) Challenge: Use `wc -l` to estimate the number of reads in `Training/short_reads/paired/SRR1553607_1.fastq` and `Training/short_reads/paired/SRR1553607_2.fastq`. Are they the same?
+6) Use `grep -c` to count the read headers in `SRR1553607_2.fastq`. Use the pattern from Example 5.
+
+7) In the `workspace` folder, make a copy of `Training/short_reads/unpaired/download.sh` called `my_download.sh`. Check that it is there with `ls`, then delete it.
+
+8) Challenge: Work out the number of reads in each of the two paired files using only `wc -l` and the 4-lines-per-read rule. Are they the same? Why would you expect that?
 
 ## Solutions
 
 ### Solution 1
-`ls` lists files in the directory after you change into it.
 ```bash
-ls Training/long_reads
+cd ~/Bioinformatic_Fridays
+pwd
+ls
 ```
-Output:
+Output (your username will differ). `workspace` appears once you have made it in Example 6:
 ```
-barcode57.fastq
-barcode58.fastq
-sample3.fastq
+/home/yourname/Bioinformatic_Fridays
+Training  reference  workspace
 ```
 
 ### Solution 2
-`head -n 1` shows just the first header line.
 ```bash
-head -n 1 Training/long_reads/barcode57.fastq
+ls -lh Training/long_reads
 ```
 Output:
 ```
-@5832c8b6-696e-46cd-be8d-73b789952b4e	st:Z:2024-06-27T02:52:17.771+00:00	RG:Z:fba2136ff67b57066e5c7e23383eba9e075ff2b2_dna_r10.4.1_e8.2_400bps_sup@v4.3.0
+total 57M
+-rwxr-xr-x 1 yourname yourname  25M Jul 12  2024 barcode57.fastq
+-rwxr-xr-x 1 yourname yourname  28M Jul 12  2024 barcode58.fastq
+-rwxr-xr-x 1 yourname yourname 4.8M Jun 11  2025 sample3.fastq
 ```
+`barcode58.fastq` is the largest, at 28M.
 
 ### Solution 3
-`tail -n 4` shows the last read, and `head -n 1` selects the header line from those 4 lines. Compare this header to the first header for differences.
 ```bash
-tail -n 4 Training/long_reads/barcode57.fastq | head -n 1
+head -n 1 Training/long_reads/barcode58.fastq
 ```
 Output:
 ```
-@4492b0c6-6608-4405-a985-7b409c70ef7d	st:Z:2024-06-27T07:46:29.526+00:00	RG:Z:fba2136ff67b57066e5c7e23383eba9e075ff2b2_dna_r10.4.1_e8.2_400bps_sup@v4.3.0
+@e6485134-01fd-4a74-90a4-c696b4927296	st:Z:2024-06-27T02:52:41.739+00:00	RG:Z:fba2136ff67b57066e5c7e23383eba9e075ff2b2_dna_r10.4.1_e8.2_400bps_sup@v4.3.0
 ```
+The header starts with `@`, followed by a long read identifier. Nanopore headers look quite different from the short Illumina ones.
 
 ### Solution 4
-`wc -l` counts lines in the file.
+```bash
+tail -n 4 Training/short_reads/paired/SRR1553607_2.fastq
+```
+Output:
+```
+@SRR1553607.203445 203445 length=101
+GATCAAGATCTTCTATCGGCCTGCCATGCGGCCAGGTGGGCCGGAGAAATCGGCCAGCCAGCTCAGGTGGGCCCGCGCGGCGGGCGAGGGCAACGAGGTTG
++SRR1553607.203445 203445 length=101
+B@@FFFFFFFGFHGGIJIJIJHIIJJIFG)?DHHGIJGGFHIIJFHFFFEFCCBBDB?@9<<@CCCD:>?;@?BD9<@BD<BDDB>BDD>0<?BB2>B02<
+```
+The last read has the same name, `@SRR1553607.203445`, in both files, but a different sequence. The two files hold the two mates of each fragment, and the read number links them.
+
+### Solution 5
 ```bash
 wc -l Training/short_reads/paired/SRR1553607_2.fastq
 ```
@@ -214,37 +420,37 @@ Output:
 ```
 813780 Training/short_reads/paired/SRR1553607_2.fastq
 ```
-
-### Solution 5
-`grep -m 1` stops after the first match, and `^@` means the line starts with `@`.
-```bash
-grep -m 1 "^@" Training/short_reads/paired/SRR1553607_2.fastq
-```
-Output:
-```
-@SRR1553607.1 1 length=101
-```
+813,780 / 4 = 203,445 reads.
 
 ### Solution 6
-`mkdir -p` creates the workspace and `cp` copies the file into it.
 ```bash
-mkdir -p Module_02_Linux/workspace
-cp Training/short_reads/unpaired/download.sh Module_02_Linux/workspace/download_copy.sh
-ls Module_02_Linux/workspace
+grep -c "^@SRR1553607\." Training/short_reads/paired/SRR1553607_2.fastq
 ```
 Output:
 ```
-download_copy.sh
+203445
 ```
 
 ### Solution 7
-`wc -l` counts lines; divide by 4 to estimate reads. Each file has 813780 lines, so each has 203445 reads.
 ```bash
-wc -l Training/short_reads/paired/SRR1553607_1.fastq
-wc -l Training/short_reads/paired/SRR1553607_2.fastq
+mkdir -p workspace
+cp Training/short_reads/unpaired/download.sh workspace/my_download.sh
+ls workspace
+rm workspace/my_download.sh
+```
+Output of `ls workspace` (the other commands print nothing):
+```
+my_download.sh
+```
+
+### Solution 8
+```bash
+wc -l Training/short_reads/paired/SRR1553607_1.fastq Training/short_reads/paired/SRR1553607_2.fastq
 ```
 Output:
 ```
-813780 Training/short_reads/paired/SRR1553607_1.fastq
-813780 Training/short_reads/paired/SRR1553607_2.fastq
+   813780 Training/short_reads/paired/SRR1553607_1.fastq
+   813780 Training/short_reads/paired/SRR1553607_2.fastq
+  1627560 total
 ```
+Each file has 813,780 lines, so 203,445 reads. They are the same because every fragment is read from both ends, producing one read in each file.

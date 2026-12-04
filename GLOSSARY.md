@@ -14,6 +14,9 @@ A unique, permanent identifier for a database record, such as `NC_002549.1` or `
 ## alignment
 A lining-up of two sequences so that matching positions sit together, showing where they match and where they differ.
 
+## argument
+A value given to a command or script after its name, such as the file name in `wc -l file.fastq`; inside a script the first argument is `$1`.
+
 ## barcode
 *(taught later, Module 7)* A short tag added to a sample so that many samples can be sequenced together and separated afterwards.
 
@@ -25,6 +28,9 @@ Basic Local Alignment Search Tool: a program that searches a database for sequen
 
 ## cds
 Coding sequence: the part of an mRNA that is translated into protein, from start codon to stop codon; its length is a multiple of three.
+
+## checksum
+A short code worked out from a file's exact contents (for example with `md5sum`); two files with the same checksum are identical, so it is used to check that a copy is intact.
 
 ## chromosome
 One long, continuous molecule of genetic material; the Ebola genome is a single chromosome-like RNA molecule, and humans have 23 pairs.
@@ -61,6 +67,9 @@ A part of a gene that is kept in the mRNA after splicing.
 
 ## filesystem
 The way an operating system names, stores, and finds files; on Linux it is a single tree of directories starting at `/`.
+
+## fingerprint
+A short code that identifies a server's SSH key; you compare it with the one your facilitator shows the first time you connect, to be sure the server is the real one.
 
 ## gene
 A region of a genome that encodes a functional product, most often a protein.
@@ -140,6 +149,9 @@ A quality score Q = −10 log10(P), where P is the probability that a base call 
 ## phylogenetic tree
 A diagram of how samples, species, or genes are related by descent, with tips, nodes (common ancestors), and branches.
 
+## pipe
+The symbol `|`, which hands the output of the command on its left to the command on its right as input.
+
 ## ploidy
 *(taught later, Module 8)* The number of copies of each chromosome in a cell; a virus like Ebola has one.
 
@@ -152,6 +164,9 @@ A chain of amino acids made by translating a CDS.
 ## read
 One piece of sequence produced by a sequencer, with a quality score for each base.
 
+## redirection
+Sending a command's output into a file instead of the screen: `>` replaces the file and `>>` adds to the end of it.
+
 ## reference
 A finished, trusted sequence that you compare your data against.
 
@@ -160,6 +175,9 @@ Rebuilding a sample's sequence by mapping its reads to a known reference.
 
 ## refseq
 NCBI's curated, non-redundant collection of reference sequences, built from GenBank records.
+
+## relative path
+A file's address worked out from the working directory, never starting with `/`; it uses `.` (here), `..` (the parent), or `~` (home).
 
 ## repeat
 A sequence that occurs more than once in a genome; repeats are hard to assemble because a read inside one does not show which copy it came from.
@@ -173,8 +191,17 @@ The administrator account, which may do anything on the system; not the same as 
 ## scaffold
 *(taught later, Module 7)* A set of contigs ordered and oriented relative to each other, with gaps of estimated size between them.
 
+## scp
+Secure copy: a command that copies files between your machine and a server over an SSH connection, written `scp source destination`.
+
+## script
+A text file of commands that the shell runs one after another, so that an analysis can be repeated exactly.
+
 ## sequencing
 Reading the order of bases in DNA or RNA.
+
+## shebang
+The first line of a script, starting with `#!`, which names the program that should run it, such as `#!/usr/bin/env bash`.
 
 ## shell
 The program inside the terminal that reads each command you type and runs it; this course uses bash.
@@ -184,6 +211,9 @@ Single-nucleotide polymorphism: a variant in which one base is replaced by anoth
 
 ## sra
 Sequence Read Archive: NCBI's database of raw sequencing reads.
+
+## ssh
+Secure Shell: a way to open a terminal on a remote server over an encrypted connection.
 
 ## sudo
 A prefix that runs one command with administrator (root) rights, after asking for your password.
@@ -197,5 +227,14 @@ The window you type commands into; it passes your keystrokes to the shell and sh
 ## utr
 Untranslated region: a stretch at either end of an mRNA that is not translated into protein (5' UTR before the CDS, 3' UTR after it).
 
+## variable
+A named piece of stored text; you set it with `NAME=value` and read it back with `$NAME`.
+
 ## variant
 A position where a sample differs from the reference.
+
+## wildcard
+A symbol that stands for unknown characters in a file name, such as `*` in `*.fastq`, which matches every name ending in `.fastq`.
+
+## working directory
+The directory you are currently in, which `pwd` prints and from which relative paths are read.

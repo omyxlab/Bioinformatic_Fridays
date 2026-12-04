@@ -1,264 +1,363 @@
-# Lesson 3 - Text Processing, Pipes, and Redirection
+# Lesson 4 — Text Processing, Pipes, and Redirection
 
 ## Learning Objectives
-- Explain how pipes connect commands in bioinformatics workflows.
-- Use redirection to save command output into files.
-- Count FASTQ reads with `wc` and the 4-line structure.
-- Use `grep` to filter filenames and text.
-- Use `sort` and `uniq` to summarize lists.
+- Explain what standard output is, and send it to a file with [redirection](../GLOSSARY.md#redirection) (`>` and `>>`)
+- Connect commands into a pipeline with the [pipe](../GLOSSARY.md#pipe) `|`
+- Count and filter lines with `wc` and `grep`
+- Pull out a column from a table with `cut`
+- Count how often each value occurs with `sort` and `uniq -c`
+- Explain why `uniq` needs sorted input
+- Build and save a small summary from a table
 
 ## Conceptual Overview
-Pipes (`|`) send the output of one command directly into another. This is the foundation of many bioinformatics one-liners. Redirection (`>` and `>>`) lets you save command output to a file or append to it. Together, these tools let you build small, reproducible data summaries without opening a spreadsheet.
 
-FASTQ files store reads in 4-line blocks:
-1) Header
-2) Sequence
-3) `+` separator
-4) Quality string
+Bioinformatics files are text, and most questions about them are small: how many reads are there, which sample names are repeated, how many are cases and how many are healthy? Linux answers these with a collection of small tools that each do one job. The skill is joining them together.
 
-If you count lines with `wc -l`, you can estimate reads by dividing by 4.
+### Where output goes
+
+When a command prints something, it sends it to a place called **standard output**. By default that is your screen. You can send it somewhere else:
+
+```
+command  ----------------------->  your screen            (the default)
+
+command  --- > ---------------->  a file                  (redirection)
+
+command  --- | --->  command  -->  your screen or a file   (a pipe)
+```
+
+| Symbol | Name | What it does |
+|--------|------|--------------|
+| `>` | redirect | Sends output into a file. **Replaces** the file if it already exists |
+| `>>` | append | Adds output to the **end** of a file, keeping what is there |
+| `\|` | pipe | Hands the output of the command on its left to the command on its right as its input |
+
+A pipe is what lets you build up an answer in steps. Each command does one small thing to the text it receives, and passes the result on:
+
+```
+ls Training/short_reads/unpaired | grep Case | wc -l
+        |                            |            |
+  list every file name       keep only the lines   count the lines
+                             containing "Case"     that are left
+```
+
+### The tools you will use
+
+| Command | What it does |
+|---------|--------------|
+| `wc -l` | Counts lines |
+| `grep pattern` | Keeps only the lines that contain the pattern. `-c` counts them instead, `-v` keeps the lines that do **not** match, `-i` ignores upper and lower case |
+| `cut -d, -f2` | Extracts one column from a table. `-d,` says the columns are separated by commas, and `-f2` picks the second column |
+| `tail -n +2` | Prints from line 2 onwards, which skips a header line |
+| `sort` | Puts lines in alphabetical order. `-r` reverses the order and `-n` sorts numbers by value |
+| `uniq` | Removes **neighbouring** repeated lines. `-c` also counts them |
 
 ## Worked Examples
 
-### 1) Count reads with `wc`
-`wc -l` uses the `-l` option to count lines in the file. Divide by 4 to estimate reads.
+Start in the course folder:
+
 ```bash
-wc -l Training/short_reads/paired/SRR1553607_1.fastq
+cd ~/Bioinformatic_Fridays
+```
+No output is expected when this command succeeds.
+
+### 1) Count lines in several files at once
+
+`wc -l` accepts many files and adds a total. The `*` matches every name ending in `.fastq`. Divide each line count by 4 to get reads.
+
+```bash
+wc -l Training/short_reads/paired/*.fastq
 ```
 Output:
 ```
-813780 Training/short_reads/paired/SRR1553607_1.fastq
+   813780 Training/short_reads/paired/SRR1553607_1.fastq
+   813780 Training/short_reads/paired/SRR1553607_2.fastq
+  1627560 total
 ```
 
-### 2) Count Case samples using a pipe
-`grep` filters lines that match the word `Case`, and `wc -l` counts those lines.
 ```bash
+wc -l Training/long_reads/*.fastq
+```
+Output:
+```
+   34268 Training/long_reads/barcode57.fastq
+   36784 Training/long_reads/barcode58.fastq
+   11880 Training/long_reads/sample3.fastq
+   82932 total
+```
+
+### 2) Your first pipe
+
+Which of the unpaired samples are Healthy? `grep` keeps only the matching lines. First, see the list it produces:
+
+```bash
+ls Training/short_reads/unpaired | grep Healthy
+```
+Output:
+```
+SRR11282408_Healthy.fastq.gz
+SRR11282409_Healthy.fastq.gz
+SRR11282411_Healthy.fastq.gz
+SRR11282413_Healthy.fastq.gz
+```
+
+Now add `wc -l` to count them, and do the same for `Case`:
+
+```bash
+ls Training/short_reads/unpaired | grep Healthy | wc -l
 ls Training/short_reads/unpaired | grep Case | wc -l
 ```
 Output:
 ```
+4
 3
 ```
 
-### 3) Count Healthy samples using a pipe
-`grep` filters lines that match the word `Healthy`, and `wc -l` counts those lines.
+There are 4 healthy and 3 case samples.
+
+### 3) Save output to a file
+
+`>` sends the output into a file instead of the screen, so nothing appears on screen. First make sure your `workspace` folder exists:
+
 ```bash
-ls Training/short_reads/unpaired | grep Healthy | wc -l
+mkdir -p workspace
+ls Training/short_reads/unpaired | grep Healthy > workspace/sample_files.txt
+cat workspace/sample_files.txt
+```
+Output of `cat` (the first two commands print nothing):
+```
+SRR11282408_Healthy.fastq.gz
+SRR11282409_Healthy.fastq.gz
+SRR11282411_Healthy.fastq.gz
+SRR11282413_Healthy.fastq.gz
+```
+
+`>>` **adds** to the end of the file. Append the Case files and check:
+
+```bash
+ls Training/short_reads/unpaired | grep Case >> workspace/sample_files.txt
+cat workspace/sample_files.txt
+wc -l workspace/sample_files.txt
 ```
 Output:
 ```
-4
+SRR11282408_Healthy.fastq.gz
+SRR11282409_Healthy.fastq.gz
+SRR11282411_Healthy.fastq.gz
+SRR11282413_Healthy.fastq.gz
+SRR11282407_Case.fastq.gz
+SRR11282410_Case.fastq.gz
+SRR11282412_Case.fastq.gz
+7 workspace/sample_files.txt
 ```
 
-### 4) Sort and deduplicate a list
-`sort` arranges filenames alphabetically, and `uniq` removes duplicate adjacent lines.
+> **Warning:** A single `>` **replaces** the file. If you had used `>` instead of `>>` in the step above, the Healthy names would be gone. A mistyped `>` is one of the easiest ways to lose your own work. When you want to keep what is already there, use `>>`.
 
-To better understand `sort` and `uniq`, lets create a small dataset with duplicates: for now dont worry about what the following script does, we would cover that in later lessons.
+### 4) Make a small table to practise on
 
-1. First create a script with nano:
-Please create this inside the 'training' directory
-
-_Tip: You can check your current directory with `pwd` and change directories with `cd <directory_name>`_
-
-The command below creates and open a new file called generate_data.sh
-```bash
-nano generate_data.sh 
-```
-2. Now copy and paste the following lines into nano:
+Real tables are often long. A tiny one you can see in full is better for learning. This `printf` command writes text to a file, and each `\n` means "start a new line". This sample sheet lists a barcode and a group for each of six sequencing runs:
 
 ```bash
-#!/bin/bash
-
-# Define the output file name
-FILE="attendees.csv"
-
-# Array of departments to create repetitions
-DEPARTPS=("Bioinformatics" "Virology" "Genetics" "Computer Science" "Bioinformatics")
-
-# Array of names
-NAMES=("Olabode" "Alice" "Zainab" "Chidi" "Bayo" "Alice" "Zainab")
-
-echo "Generating random data in $FILE..."
-
-# Create or clear the file and add a header
-echo "Name,Department" > "$FILE"
-
-# Loop to generate 200 lines of random data
-for i in {1..200}
-do
-    # Pick a random name and department from the arrays
-    NAME=${NAMES[$RANDOM % ${#NAMES[@]}]}
-    DEPT=${DEPARTPS[$RANDOM % ${#DEPARTPS[@]}]}
-    
-    # Append to the CSV
-    echo "$NAME,$DEPT" >> "$FILE"
-done
-
-echo "Done! You can now use 'head $FILE' to see the messy data."
+printf 'barcode,group\nbarcode57,Case\nbarcode58,Healthy\nbarcode57,Case\nsample3,Healthy\nbarcode58,Healthy\nbarcode57,Case\n' > workspace/sample_sheet.csv
+cat workspace/sample_sheet.csv
 ```
-3. Save and exit nano (Ctrl + O, Enter, Ctrl + X).
-4. (optional) Make the script executable:
-```bash
-chmod +x generate_data.sh
+Output of `cat`:
+```
+barcode,group
+barcode57,Case
+barcode58,Healthy
+barcode57,Case
+sample3,Healthy
+barcode58,Healthy
+barcode57,Case
 ```
 
-_this would allow you to run the script directly using ./generate_data.sh.
-Might be easier to just run it with bash as below_
+This is a CSV file, which stands for comma-separated values. Notice that `barcode57` is listed three times. Repeated IDs in a sample sheet are a classic mistake, so a good first question is "which IDs repeat, and how often?"
 
-5. Run the script to generate the data:
-- The command below would run the script we just created and generate a file called attendees.csv in your current directory.
+### 5) Pick out a column
+
+`cut -d, -f1` takes the first column (fields are separated by commas):
 
 ```bash
-bash generate_data.sh
-```
-
-_After running the script, you should see a new file named `attendees.csv` in your current directory. The directory structure should look like this:_
-```
-├── attendees.csv
-├── generate_data.sh
-├── long_reads
-└── short_reads
-```
-
-6. Lets quickly check the contents of the generated file by looking at the first 10 lines
-```bash
-head attendees.csv
+cut -d, -f1 workspace/sample_sheet.csv
 ```
 Output:
 ```
-Name,Department
-Olabode,Virology
-Zainab,Virology
-Alice,Virology
-Zainab,Bioinformatics
-Chidi,Genetics
-Alice,Virology
-Bayo,Computer Science
-Bayo,Bioinformatics
-Alice,Computer Science
+barcode
+barcode57
+barcode58
+barcode57
+sample3
+barcode58
+barcode57
 ```
-_PS because the data is randomly generated, your output will likely differ from the above example. You would however see the same structure and format._
 
-7. Let's see if we remember the command to count how many lines are in the file
+The header (`barcode`) came out too. `tail -n +2` starts printing from line 2, which drops it. Pipe the two together:
+
 ```bash
-
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2
 ```
 Output:
 ```
-201 attendees.csv
+barcode57
+barcode58
+barcode57
+sample3
+barcode58
+barcode57
 ```
-8. Now we can use `sort` and `uniq` to get a list of unique departments in the file. Run the command below:
+
+### 6) Sort, and then remove repeats
+
+`sort` puts the lines in order, which brings identical lines next to each other:
+
 ```bash
-sort attendees.csv | uniq
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort
 ```
 Output:
 ```
-Alice,Bioinformatics
-Alice,Computer Science
-Alice,Genetics
-Alice,Virology
-Bayo,Bioinformatics
-Bayo,Computer Science
-Bayo,Genetics
-Bayo,Virology
-Chidi,Bioinformatics
-Chidi,Computer Science
-Chidi,Genetics
-Chidi,Virology
-Name,Department
-Olabode,Bioinformatics
-Olabode,Computer Science
-Olabode,Genetics
-Olabode,Virology
-Zainab,Bioinformatics
-Zainab,Computer Science
-Zainab,Genetics
-Zainab,Virology
+barcode57
+barcode57
+barcode57
+barcode58
+barcode58
+sample3
 ```
 
-_What do you notice about the output?_
-_Note that the header "Name,Department" is also included in the output. This is because `sort` and `uniq` treat it like any other line._
-
-_Did you also notice that the number of lines in the output is less than the number of lines in the input file? This is because there were duplicate entries in the original file, and `uniq` removed those duplicates._
-
-_you can pipe the output of uniq to wc -l to count the number of unique entries if you want to_ Alternatively you can use the `-u` option with `sort` to get unique lines directly:
+`uniq` removes repeated lines, but **only when they are neighbours**. See what happens if you forget to sort first:
 
 ```bash
-sort -u attendees.csv
-```
-_If you are interested in kowing how mnay times each unique entry appears in the file, you can use the `-c` option with `uniq` after sorting:_
-
-```bash
-sort attendees.csv | uniq -c
-```
-
-Output:
-```
-29 Alice,Bioinformatics
-     10 Alice,Computer Science
-     10 Alice,Genetics
-      9 Alice,Virology
-      7 Bayo,Bioinformatics
-      9 Bayo,Computer Science
-      6 Bayo,Genetics
-      5 Bayo,Virology
-     13 Chidi,Bioinformatics
-      9 Chidi,Computer Science
-      5 Chidi,Genetics
-      6 Chidi,Virology
-      1 Name,Department
-     13 Olabode,Bioinformatics
-      4 Olabode,Computer Science
-      5 Olabode,Genetics
-      8 Olabode,Virology
-     24 Zainab,Bioinformatics
-     10 Zainab,Computer Science
-      7 Zainab,Genetics
-     11 Zainab,Virology
-```
-_Just to confirm how many entries there were based on the counts, you can sum them up using `awk`: a super poerful command which we will not cover in this module but just so you see its wonders, run the below_
-
-```bash
-sort attendees.csv | uniq -c | awk '{sum += $1} END {print sum}'
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | uniq
 ```
 Output:
 ```
-201
+barcode57
+barcode58
+barcode57
+sample3
+barcode58
+barcode57
 ```
-_That was a quick overview of `sort` and `uniq`. We will explore these commands more in future lessons._ Now let's proceed to the next section.
 
-### 5) Save output with redirection
-`>` redirects output to a file and overwrites it if it exists.
-No output appears because it is written to `Module_02_Linux/healthy_files.txt`.
+Nothing was removed, because no two identical lines were next to each other. With `sort` first, it works:
+
 ```bash
-ls Training/short_reads/unpaired | grep Healthy > Module_02_Linux/healthy_files.txt
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort | uniq
+```
+Output:
+```
+barcode57
+barcode58
+sample3
 ```
 
-_NB: If you run the above command again, it will overwrite the contents of `healthy_files.txt`. To add to the file instead of overwriting, use `>>` see below._
+`sort -u` does the sorting and the removing in one step and gives the same result:
 
-`>>` appends output to the end of a file.
-After this, the file contains Healthy and Case filenames, in the order you wrote them.
 ```bash
-ls Training/short_reads/unpaired | grep Case >> Module_02_Linux/healthy_files.txt
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort -u
 ```
+Output:
+```
+barcode57
+barcode58
+sample3
+```
+
+### 7) Count how often each value appears
+
+Add `-c` to `uniq` to put a count in front of each value:
+
+```bash
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort | uniq -c
+```
+Output:
+```
+      3 barcode57
+      2 barcode58
+      1 sample3
+```
+
+`barcode57` appears three times. To list the most common first, sort the counts again. `-n` sorts by number rather than alphabetically, and `-r` puts the largest first:
+
+```bash
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort | uniq -c | sort -rn
+```
+Output:
+```
+      3 barcode57
+      2 barcode58
+      1 sample3
+```
+
+The same pattern works on any column. Change `-f1` to `-f2` to count the groups:
+
+```bash
+cut -d, -f2 workspace/sample_sheet.csv | tail -n +2 | sort | uniq -c
+```
+Output:
+```
+      3 Case
+      3 Healthy
+```
+
+The pattern **`cut | sort | uniq -c`** answers "how many of each?" for any column of any table. You will use it constantly.
+
+### 8) Save a summary
+
+Put a `>` at the end of a pipeline to keep its result:
+
+```bash
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort | uniq -c | sort -rn > workspace/barcode_counts.txt
+cat workspace/barcode_counts.txt
+```
+Output of `cat`:
+```
+      3 barcode57
+      2 barcode58
+      1 sample3
+```
+
+### 9) Pull one read out of a huge file
+
+`head` then `tail` selects a block of lines from the middle of a file. To get read number 100 (each read is 4 lines, so it is lines 397 to 400), take the first 400 lines and keep the last 4:
+
+```bash
+head -n 400 Training/short_reads/paired/SRR1553607_1.fastq | tail -n 4
+```
+Output:
+```
+@SRR1553607.100 100 length=101
+GCATCACCCCCCTCCTCGAAATCCCCCCGGTCGGGTTCGACTTCGAGACGCAGCGGAACAAGGAGAGCGCAGACGACCACCTGGGCGACTTCGGCAAGCGC
++SRR1553607.100 100 length=101
+<;?DADBEHHHHAEBHIIEHEFD@GGGIB<;BE>D65;=A?B?@BAA<8<BB88@BCCCCCCBBBCCCCCCCCCCCCCCCCCCBCCCCCCCCBCBCCCCCC
+```
+
+### Common problems
+
+| What you see | What it usually means | What to do |
+|--------------|----------------------|------------|
+| `uniq` still shows repeated lines | The repeats were not neighbours | Put `sort` before `uniq` |
+| Counts are off by one | The header line was counted | Skip it with `tail -n +2` |
+| Numbers sort as 1, 10, 2 | `sort` is comparing them as text | Add `-n` |
+| A file you wanted is empty or gone | You used `>` where you meant `>>` | Check the symbol before pressing Enter |
+| `grep` prints nothing | Nothing matched. Matching is case-sensitive | Check the spelling, or add `-i` to ignore case |
 
 ## Exercises
-1) Use `wc -l` to count lines in `Training/short_reads/paired/SRR1553607_2.fastq`. Estimate the read count by dividing by 4.
 
-2) Use a pipe to count how many filenames in `Training/short_reads/unpaired` contain `Healthy`. Expected output: `4`.
+1) Use `wc -l` on `Training/short_reads/paired/SRR1553607_2.fastq`. How many reads does that give?
 
-3) Use a pipe to count how many filenames in `Training/short_reads/unpaired` contain `Case`. Expected output: `3`.
+2) Use a pipe to count how many files in `Training/short_reads/unpaired` have `Healthy` in the name. The answer should be 4.
 
-4) Use `sort` and `uniq` to list unique filenames in `Training/short_reads/unpaired`.
+3) List the files in `Training/long_reads` in reverse alphabetical order, and show only the first two.
 
-5) Challenge: Use `wc -l` with both paired files in one command and redirect the output to `Module_02_Linux/read_line_counts.txt`.
+4) Save the names of the Case files in `Training/short_reads/unpaired` into `workspace/case_files.txt`, then count the lines in that file.
 
-6) Use `sort` and `uniq -c` to get a list of unique entries and then save that list to a file called `attendee_summary.txt`.
+5) Using `workspace/sample_sheet.csv`, work out how many **different** barcodes it contains.
+
+6) Challenge: Print the four lines of read number 10 from `SRR1553607_1.fastq`.
 
 ## Solutions
 
 ### Solution 1
-`wc -l` counts lines in the file. Divide by 4 to estimate reads.
 ```bash
 wc -l Training/short_reads/paired/SRR1553607_2.fastq
 ```
@@ -266,9 +365,9 @@ Output:
 ```
 813780 Training/short_reads/paired/SRR1553607_2.fastq
 ```
+813,780 / 4 = 203,445 reads.
 
 ### Solution 2
-`grep` filters for Healthy filenames, and `wc -l` counts them.
 ```bash
 ls Training/short_reads/unpaired | grep Healthy | wc -l
 ```
@@ -278,42 +377,49 @@ Output:
 ```
 
 ### Solution 3
-`grep` filters for Case filenames, and `wc -l` counts them.
 ```bash
-ls Training/short_reads/unpaired | grep Case | wc -l
+ls Training/long_reads | sort -r | head -n 2
+```
+Output:
+```
+sample3.fastq
+barcode58.fastq
+```
+`sort -r` reverses the order, and `head -n 2` keeps the first two lines.
+
+### Solution 4
+```bash
+ls Training/short_reads/unpaired | grep Case > workspace/case_files.txt
+cat workspace/case_files.txt
+wc -l workspace/case_files.txt
+```
+Output (the first command prints nothing):
+```
+SRR11282407_Case.fastq.gz
+SRR11282410_Case.fastq.gz
+SRR11282412_Case.fastq.gz
+3 workspace/case_files.txt
+```
+
+### Solution 5
+```bash
+cut -d, -f1 workspace/sample_sheet.csv | tail -n +2 | sort -u | wc -l
 ```
 Output:
 ```
 3
 ```
+Take the first column, drop the header, keep one of each value, and count them: `barcode57`, `barcode58`, and `sample3`.
 
-### Solution 4
-`sort` orders the list, and `uniq` removes duplicates.
+### Solution 6
+Read 10 is lines 37 to 40, so take the first 40 lines and keep the last 4:
 ```bash
-ls Training/short_reads/unpaired | sort | uniq
+head -n 40 Training/short_reads/paired/SRR1553607_1.fastq | tail -n 4
 ```
 Output:
 ```
-SRR11282407_Case.fastq.gz
-SRR11282408_Healthy.fastq.gz
-SRR11282409_Healthy.fastq.gz
-SRR11282410_Case.fastq.gz
-SRR11282411_Healthy.fastq.gz
-SRR11282412_Case.fastq.gz
-SRR11282413_Healthy.fastq.gz
-download.sh
+@SRR1553607.10 10 length=101
+ATGCTATGCAATAGATCGAAGGCCGTCAACGGCTGCATGGCGGCGGGCTCATACGGGTTTGCAATCAACGTGATAACAAGGCGCGAAGCCGCAGACAGTGC
++SRR1553607.10 10 length=101
+CCCFFFFFHHHHHJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJHDDDDDDDDDDDDDBDDDDEDDDDDDDBDDDEDDDDDDDDDDDDDDDDDDDDDDDDDD
 ```
-
-### Solution 5
-`wc -l` can take multiple files and prints one line per file plus a total. No output appears because it is written to `Module_02_Linux/read_line_counts.txt`.
-```bash
-wc -l Training/short_reads/paired/SRR1553607_1.fastq Training/short_reads/paired/SRR1553607_2.fastq > Module_02_Linux/read_line_counts.txt
-```
-
-### Solution 6
-`sort` orders the list, `uniq -c` counts occurrences, and `>` saves to a file.
-```bash
-sort attendees.csv | uniq -c > attendee_summary.txt
-```
-
-# WELLDONE!!! You have completed Lesson 2 - Text Processing, Pipes, and Redirection. Go forth and pipe :)!

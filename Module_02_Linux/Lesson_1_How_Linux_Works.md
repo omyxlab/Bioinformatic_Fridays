@@ -226,7 +226,7 @@ A path is the address of a file in the tree. Read it from left to right, startin
 `--- the root directory (the first slash)
 ```
 
-A path that begins at `/` like this is called an **absolute path**. [Lesson 6](Lesson_6_Absolute_and_Relative_Paths.md) covers absolute and relative paths in detail.
+A path that begins at `/` like this is called an **absolute path**. [Lesson 3](Lesson_3_Absolute_and_Relative_Paths.md) covers absolute and relative paths in detail.
 
 ### Everything is a file
 
@@ -262,7 +262,7 @@ A permission string looks like this, as printed for the `ls` program:
 +---------------------------- type: - is an ordinary file, d a directory, l a link
 ```
 
-Here the owner is the **root user**, the administrator, who may do anything. You and the other ordinary users may run `ls` but cannot change it. This is why you cannot accidentally break the system. When an administrator needs to run a single command with these rights, they put `sudo` in front of it. You will write your own permissions with `chmod` in [Lesson 4](Lesson_4_Scripting_and_Permissions.md).
+Here the owner is the **root user**, the administrator, who may do anything. You and the other ordinary users may run `ls` but cannot change it. This is why you cannot accidentally break the system. When an administrator needs to run a single command with these rights, they put `sudo` in front of it. You will set permissions yourself with `chmod` in [Lesson 5](Lesson_5_Permissions.md).
 
 ### WSL and TLJH
 
