@@ -42,15 +42,15 @@ To avoid confusion, **look at the prompt**. It shows `username@machine-name`, so
 
 ### What you need
 
-Your facilitator will give you three things:
+Your facilitator makes your account when you arrive, and gives you three things:
 
 | You need | What it looks like | In the commands below |
 |----------|-------------------|-----------------------|
-| Your username | `student07` | `<username>` |
+| Your username | Your first name in lower case, such as `ngozi` | `<username>` |
 | The server's address | `203.0.113.10` or a name such as `class.example.org` | `<server-address>` |
-| Your password | A short random string | You type it when asked |
+| Your starting password | The same for everyone. You change it the first time you log in | You type it when asked |
 
-The commands in this lesson contain **placeholders** in angle brackets. Replace each one, **including the angle brackets**, with your own value. If your username is `student07` and the address is `203.0.113.10`, then
+The commands in this lesson contain **placeholders** in angle brackets. Replace each one, **including the angle brackets**, with your own value. If your username is `ngozi` and the address is `203.0.113.10`, then
 
 ```
 ssh <username>@<server-address>
@@ -59,7 +59,7 @@ ssh <username>@<server-address>
 becomes
 
 ```
-ssh student07@203.0.113.10
+ssh ngozi@203.0.113.10
 ```
 
 If you type the angle brackets themselves, the command will fail.
@@ -173,16 +173,40 @@ Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
 Warning: Permanently added '203.0.113.10' (ED25519) to the list of known hosts.
 ```
 
-Then it asks for your password. **Nothing appears as you type it.** Not even dots. This is normal. Type it carefully and press Enter.
+Then it asks for your password. At this first login, type the **starting password** your facilitator gave you. **Nothing appears as you type it.** Not even dots. This is normal. Type it carefully and press Enter.
 
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 ```
+
+Because the starting password is the same for everyone, the server now makes you choose your own before it lets you in. Follow the prompts. Type the starting password once more as the "current" password, then your new password twice. Again, nothing shows as you type:
+
+```
+You are required to change your password immediately (administrator enforced).
+Changing password for ngozi.
+Current password:
+New password:
+Retype new password:
+passwd: password updated successfully
+Connection to 203.0.113.10 closed.
+```
+
+The server usually closes the connection at this point. That is normal. Connect again, and this time use your **new** password. You will not be asked about the fingerprint again, because `ssh` has already remembered the server:
+
+```bash
+ssh <username>@<server-address>
+```
+
+```
+ngozi@203.0.113.10's password:
+```
+
+> **Tip:** Choose a password you will remember. The server turns down weak ones with a message such as `BAD PASSWORD: The password is shorter than 8 characters` or `BAD PASSWORD: The password fails the dictionary check - it is based on a dictionary word`. If that happens, simply try again with a longer one that is not a plain word and does not contain your username. You will type this password for every `ssh`, `scp`, and `rsync` command in the rest of this lesson. If you forget it, ask your facilitator, who can give you the starting password again.
 
 After a welcome message, the prompt changes. The name after the `@` is now the server's name:
 
 ```
-student07@class-server:~$
+ngozi@class-server:~$
 ```
 
 You are now working on the server.
@@ -198,9 +222,9 @@ pwd
 ```
 Output (example):
 ```
-student07
+ngozi
 class-server
-/home/student07
+/home/ngozi
 ```
 
 `hostname` is the machine's name, which is different from your own computer's. Now list your home directory and the course data:
@@ -221,12 +245,12 @@ Other people have accounts on this machine too, as you can see in `/home`. But y
 
 ```bash
 ls /home
-ls /home/student01
+ls /home/chidi
 ```
 Output (example):
 ```
-student01  student02  student03  student07
-ls: cannot open directory '/home/student01': Permission denied
+chidi  ngozi  tunde
+ls: cannot open directory '/home/chidi': Permission denied
 ```
 
 #### 3) Run a familiar command
@@ -255,7 +279,7 @@ pwd
 ```
 Output (the other commands print nothing):
 ```
-/home/student07/Bioinformatic_Fridays/practice
+/home/ngozi/Bioinformatic_Fridays/practice
 ```
 
 #### 5) Read a script before you run it
@@ -308,7 +332,7 @@ ls -l
 Output (example):
 ```
 total 4
--rw-r--r-- 1 student07 student07 1035 Dec  4 09:11 attendees.csv
+-rw-r--r-- 1 ngozi ngozi 1035 Dec  4 09:11 attendees.csv
 ```
 
 #### 7) Analyse it with what you know
@@ -430,7 +454,7 @@ scp <username>@<server-address>:Bioinformatic_Fridays/practice/attendees.csv ~/B
 
 It asks for your password again, then shows a progress line (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 attendees.csv                                   100% 1035    28.4KB/s   00:00
 ```
 
@@ -456,7 +480,7 @@ scp ~/Bioinformatic_Fridays/local_note.txt <username>@<server-address>:Bioinform
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 local_note.txt                                  100%   27     0.9KB/s   00:00
 ```
 
@@ -467,7 +491,7 @@ ssh <username>@<server-address> ls Bioinformatic_Fridays/practice
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 attendees.csv  local_note.txt  track_counts.sh
 ```
 
@@ -480,7 +504,7 @@ scp -r <username>@<server-address>:Bioinformatic_Fridays/practice ~/Bioinformati
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 attendees.csv                                   100% 1035    31.2KB/s   00:00
 local_note.txt                                  100%   27     0.9KB/s   00:00
 track_counts.sh                                 100%  270     8.1KB/s   00:00
@@ -509,7 +533,7 @@ rsync -av <username>@<server-address>:Bioinformatic_Fridays/practice/ ~/Bioinfor
 ```
 Output (example; the byte counts will differ):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 receiving incremental file list
 created directory /home/yourname/Bioinformatic_Fridays/practice_rsync
 ./
@@ -539,7 +563,7 @@ rsync -av <username>@<server-address>:Bioinformatic_Fridays/practice/ ~/Bioinfor
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 receiving incremental file list
 
 sent 36 bytes  received 148 bytes  368.00 bytes/sec
@@ -564,7 +588,7 @@ rsync -avn ~/Bioinformatic_Fridays/practice_rsync/ <username>@<server-address>:B
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 sending incremental file list
 local_note.txt
 
@@ -579,7 +603,7 @@ rsync -av ~/Bioinformatic_Fridays/practice_rsync/ <username>@<server-address>:Bi
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 sending incremental file list
 local_note.txt
 
@@ -596,7 +620,9 @@ This is how `rsync` is normally used: keep a folder on your own machine, and run
 | `ssh: Could not resolve hostname <server-address>` | You typed the placeholder literally, or mistyped the address | Replace `<server-address>` with the real address, with no angle brackets |
 | `ssh: connect to host ... port 22: Connection timed out` | The address is wrong, or the network blocks SSH | Check the address, then tell your facilitator. Some networks block it |
 | `ssh: connect to host ... port 22: Connection refused` | The server is not accepting connections | Tell your facilitator |
-| `Permission denied, please try again.` | The username or password is wrong. Remember that nothing shows as you type | Check the username spelling, and type the password slowly. Capital letters count |
+| `Permission denied, please try again.` | The username or password is wrong. Remember that nothing shows as you type | Check the username spelling, and type the password slowly. Capital letters count. After your first login, use your **new** password, not the starting one |
+| `BAD PASSWORD: ...` while choosing a new password | The server refuses weak passwords | Try a longer one that is not a plain word and does not contain your username |
+| The connection closes right after you change your password | This is normal | Connect again with `ssh` and type the new password |
 | `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!` | The server's fingerprint no longer matches the one `ssh` saved. This happens if the server was rebuilt, but it can also mean impersonation | Ask your facilitator before doing anything. If the change is expected, `ssh-keygen -R <server-address>` removes the old entry |
 | `scp: ...: No such file or directory` | A path is wrong on one of the two machines | Log in and check the remote path with `ls`. Remember a remote path is read from your home on the server |
 | `scp` seems to copy the wrong thing, or fails with a local error | You ran `scp` inside the `ssh` session | Type `exit` and run it from your own machine |
@@ -642,7 +668,7 @@ It shows progress, and if the connection drops half way through a file, you simp
 
 ## Exercises
 
-1) Connect to the server. What are your username, the server's hostname, and your home directory path?
+1) Connect to the server. (The first time, you will be asked to choose a new password, and then you connect again.) What are your username, the server's hostname, and your home directory path?
 
 2) On the server, count the reads in `~/Bioinformatic_Fridays/Training/short_reads/paired/SRR1553607_1.fastq`. Is the number the same as on your own machine? Why?
 
@@ -673,9 +699,9 @@ pwd
 ```
 Output (example):
 ```
-student07
+ngozi
 class-server
-/home/student07
+/home/ngozi
 ```
 
 ### Solution 2
@@ -684,7 +710,7 @@ wc -l ~/Bioinformatic_Fridays/Training/short_reads/paired/SRR1553607_1.fastq
 ```
 Output (the path shows your own home):
 ```
-813780 /home/student07/Bioinformatic_Fridays/Training/short_reads/paired/SRR1553607_1.fastq
+813780 /home/ngozi/Bioinformatic_Fridays/Training/short_reads/paired/SRR1553607_1.fastq
 ```
 It is the same, 813,780 lines or 203,445 reads. The server's `Training` folder is a copy of the same course data.
 
@@ -737,7 +763,7 @@ scp '<username>@<server-address>:Bioinformatic_Fridays/practice/*' ~/Bioinformat
 ```
 Output (example):
 ```
-student07@203.0.113.10's password:
+ngozi@203.0.113.10's password:
 attendees.csv                                   100% 1035    28.4KB/s   00:00
 institution_counts.sh                           100%  252     7.9KB/s   00:00
 ```
