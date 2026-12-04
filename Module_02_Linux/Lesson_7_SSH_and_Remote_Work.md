@@ -6,8 +6,9 @@
 - Connect to a server with `ssh` and handle the first-connection fingerprint check
 - Do on the server the same work you have done on your own machine
 - Copy files in both directions with [`scp`](../GLOSSARY.md#scp), using paths on both machines
+- Copy and synchronise folders with [`rsync`](../GLOSSARY.md#rsync), and say when it is a better choice than `scp`
 - Check that a copied file is intact with a checksum
-- Diagnose the common SSH and `scp` errors
+- Diagnose the common SSH, `scp`, and `rsync` errors
 
 > **Note:** This lesson uses the class server that your facilitator provides. Your account on it is separate from everyone else's, so you can experiment freely in your own home directory. If you are working through the course without a facilitator, read the lesson and skip the hands-on parts.
 
@@ -98,6 +99,51 @@ The path after the colon is read from your **home directory on the server**, unl
 | Download a whole folder | `scp -r <username>@<server-address>:Bioinformatic_Fridays/practice ~/Bioinformatic_Fridays/` |
 
 The `-r` option means "recursive": it copies a directory and everything in it. **Always run `scp` from your own machine's terminal**, never from inside an `ssh` session. If you are connected to the server and run `scp`, you are copying between places on the server.
+
+### A second way to copy: `rsync`
+
+`scp` copies what you name, every time. **`rsync`** does the same job over the same SSH connection, but it first compares the two sides and sends only what is **different**. For a one-off copy of a small file the two are equivalent. For a folder you copy again and again, or a big file over a slow connection, `rsync` saves a great deal of time, and many people use it for everything.
+
+It is written like `scp` and `cp`: source, then destination, and a remote path has the same `user@server:path` form.
+
+```
+rsync -av  SOURCE  DESTINATION
+```
+
+`-av` is two options written together (Lesson 2): `-a` and `-v`. These are the options you will use most:
+
+| Option | Meaning |
+|--------|---------|
+| `-a` | "Archive". Copies folders and everything inside them, and keeps permissions and modification times |
+| `-v` | "Verbose". Lists each file as it is copied |
+| `-n` | "Dry run". Shows what **would** be copied and copies nothing. Use it to check before a big transfer |
+| `-P` | Shows progress for each file, and keeps a half-copied file so that an interrupted copy can carry on |
+
+**The trailing slash matters.** This is the one thing about `rsync` that catches everybody. A slash at the end of the **source** changes what is copied:
+
+```
+rsync -av  practice   dest/     copies the folder itself:     dest/practice/attendees.csv
+rsync -av  practice/  dest/     copies what is inside it:     dest/attendees.csv
+```
+
+`scp -r` always copies the folder itself, like the first line. When you want the contents of a folder in a new place, put the slash on the source.
+
+Here is how the two compare:
+
+| | `scp` | `rsync` |
+|---|-------|---------|
+| What it copies | Everything you name, every time | Only what is new or changed |
+| Run it a second time | Copies it all again | Sends nothing, because nothing has changed |
+| An interrupted copy | Starts again from the beginning | With `-P`, carries on where it stopped |
+| Preview before copying | No | Yes, with `-n` |
+| Keeps modification times | Only with `-p` | Yes, with `-a` |
+| Needs | Just SSH | `rsync` installed on **both** machines |
+| Trailing slash | Makes no difference | Changes the result |
+| Best for | A quick copy of one file | Folders, repeated copies, and big files |
+
+If `rsync` is missing on your own machine, install it with `sudo apt install rsync`. The class server already has it.
+
+> **Warning:** `rsync` has an option called `--delete`, which makes the destination match the source exactly by **deleting** anything extra there. Do not use it until you are completely sure which side is which.
 
 ### Checking that a copy is intact
 
@@ -454,6 +500,95 @@ Output:
 
 If the script says `Permission denied`, it lost its execute permission in transit. Restore it with `chmod +x track_counts.sh` (Lesson 5).
 
+#### 14) The same download, a second way
+
+Example 13 brought the folder home with `scp -r`. Now do the same job with `rsync`, into a **different** folder so that you can compare the two results. The slash at the end of the source means "copy what is inside `practice`":
+
+```bash
+rsync -av <username>@<server-address>:Bioinformatic_Fridays/practice/ ~/Bioinformatic_Fridays/practice_rsync/
+```
+Output (example; the byte counts will differ):
+```
+student07@203.0.113.10's password:
+receiving incremental file list
+created directory /home/yourname/Bioinformatic_Fridays/practice_rsync
+./
+attendees.csv
+local_note.txt
+track_counts.sh
+
+sent 73 bytes  received 1,619 bytes  3,384.00 bytes/sec
+total size is 1,332  speedup is 0.79
+```
+
+`rsync` lists each file it copies, then a summary of how much data moved. Now check that the two copies are the same. `diff -r` compares two folders, file by file, and prints only the differences, so silence means they are identical:
+
+```bash
+diff -r ~/Bioinformatic_Fridays/practice ~/Bioinformatic_Fridays/practice_rsync
+```
+No output is expected when the two folders are identical.
+
+Two commands, two different ways, the same result.
+
+#### 15) Run it again
+
+This is where the two commands part ways. Repeat the `rsync` command exactly:
+
+```bash
+rsync -av <username>@<server-address>:Bioinformatic_Fridays/practice/ ~/Bioinformatic_Fridays/practice_rsync/
+```
+Output (example):
+```
+student07@203.0.113.10's password:
+receiving incremental file list
+
+sent 36 bytes  received 148 bytes  368.00 bytes/sec
+total size is 1,332  speedup is 7.24
+```
+
+No file names are listed, because there was nothing to copy: everything on both sides already matched. Running `scp -r` a second time would have copied all three files again. For three tiny files that makes no difference, but for a folder of sequencing data it can be the difference between a second and an hour.
+
+#### 16) Change one file and sync it up
+
+Add a line to one file in your local copy:
+
+```bash
+echo "added after the first copy" >> ~/Bioinformatic_Fridays/practice_rsync/local_note.txt
+```
+No output is expected when this command succeeds.
+
+Now send your folder back to the server. First **preview** it with `-n`, so that nothing is changed yet:
+
+```bash
+rsync -avn ~/Bioinformatic_Fridays/practice_rsync/ <username>@<server-address>:Bioinformatic_Fridays/practice/
+```
+Output (example):
+```
+student07@203.0.113.10's password:
+sending incremental file list
+local_note.txt
+
+sent 148 bytes  received 19 bytes  334.00 bytes/sec
+total size is 1,359  speedup is 8.14 (DRY RUN)
+```
+
+Only the one changed file is listed, and `(DRY RUN)` at the end confirms that nothing was copied. The folder holds three files, but only one differs. Run the same command without `-n` to do it for real:
+
+```bash
+rsync -av ~/Bioinformatic_Fridays/practice_rsync/ <username>@<server-address>:Bioinformatic_Fridays/practice/
+```
+Output (example):
+```
+student07@203.0.113.10's password:
+sending incremental file list
+local_note.txt
+
+sent 246 bytes  received 35 bytes  562.00 bytes/sec
+total size is 1,359  speedup is 4.84
+```
+
+This is how `rsync` is normally used: keep a folder on your own machine, and run one command whenever you want the server to match it. Previewing with `-n` first is a good habit.
+
 ### Common problems
 
 | What you see | What it usually means | What to do |
@@ -466,6 +601,9 @@ If the script says `Permission denied`, it lost its execute permission in transi
 | `scp: ...: No such file or directory` | A path is wrong on one of the two machines | Log in and check the remote path with `ls`. Remember a remote path is read from your home on the server |
 | `scp` seems to copy the wrong thing, or fails with a local error | You ran `scp` inside the `ssh` session | Type `exit` and run it from your own machine |
 | `Connection to ... closed by remote host`, or the terminal freezes | The connection dropped | Close the window and connect again. Anything that was running on the server stops |
+| `rsync: command not found` | `rsync` is not installed on your machine | `sudo apt install rsync` |
+| `rsync: connection unexpectedly closed` or `rsync error: remote command not found` | `rsync` is missing on the **other** machine, or the SSH login failed | Check that plain `ssh` works first, and that `rsync` is installed at both ends |
+| Your files ended up in `practice/practice/`, or the folder is missing | The trailing slash on the source was wrong | Slash on the source copies the contents; no slash copies the folder itself |
 
 ## Going further (optional)
 
@@ -492,9 +630,15 @@ When your connection drops, anything running in that session stops. For analyses
 | `tmux attach -t work` | Re-enters the session, even after you have disconnected and reconnected |
 | `exit` (inside tmux) | Ends the session |
 
-### Big or interrupted copies
+### Resuming a big copy
 
-`scp` starts again from the beginning if it is interrupted. For large files, `rsync -av source destination` takes the same kind of arguments, skips what has already been copied, and can resume. You will meet it when moving sequencing data.
+For a big file over a slow or unreliable connection, add `-P` to `rsync`:
+
+```bash
+rsync -avP <username>@<server-address>:Bioinformatic_Fridays/practice/ ~/Bioinformatic_Fridays/practice_rsync/
+```
+
+It shows progress, and if the connection drops half way through a file, you simply run **the identical command again** and it carries on from where it stopped. `scp` would start that file again from the beginning.
 
 ## Exercises
 
@@ -511,6 +655,12 @@ When your connection drops, anything running in that session stops. For analyses
 6) On your own machine, run `institution_counts.sh` on the downloaded CSV. Does it give the same answer as on the server?
 
 7) Challenge: Make a file on your own machine, upload it to the server's `practice` folder, and use checksums on both machines to prove the copy is identical.
+
+8) Download your `practice` folder a second time, now with `rsync`, into `~/Bioinformatic_Fridays/practice_rsync`. Use `diff -r` to show that it is identical to the copy you made with `scp`.
+
+9) Add a line to one file in `practice_rsync`. Preview the upload to the server with `-n`, then do it for real. How many files were sent, and why?
+
+10) Challenge: What would be created if you left the trailing slash **off** the source in Exercise 8 (`...Bioinformatic_Fridays/practice` instead of `...Bioinformatic_Fridays/practice/`)? Say what you expect, then explain why.
 
 ## Solutions
 
@@ -616,3 +766,21 @@ scp ~/Bioinformatic_Fridays/my_file.txt <username>@<server-address>:Bioinformati
 ssh <username>@<server-address> md5sum Bioinformatic_Fridays/practice/my_file.txt
 ```
 The two `md5sum` lines print the same long code (yours is not shown here, because it depends on the exact text you typed). If the codes match, the file arrived intact.
+
+### Solution 8
+```bash
+rsync -av <username>@<server-address>:Bioinformatic_Fridays/practice/ ~/Bioinformatic_Fridays/practice_rsync/
+diff -r ~/Bioinformatic_Fridays/practice ~/Bioinformatic_Fridays/practice_rsync
+```
+The `rsync` command lists the files it copies. The `diff -r` command prints nothing, which means the two folders are identical. The slash at the end of the source is what puts the files directly inside `practice_rsync` instead of in a folder within it.
+
+### Solution 9
+```bash
+echo "another line" >> ~/Bioinformatic_Fridays/practice_rsync/local_note.txt
+rsync -avn ~/Bioinformatic_Fridays/practice_rsync/ <username>@<server-address>:Bioinformatic_Fridays/practice/
+rsync -av ~/Bioinformatic_Fridays/practice_rsync/ <username>@<server-address>:Bioinformatic_Fridays/practice/
+```
+Both `rsync` runs list a single file, `local_note.txt`, and the preview ends with `(DRY RUN)`. **One** file was sent, because it is the only one that differs. `rsync` compares the two sides and skips everything that already matches, which is what makes it faster than `scp` for repeated copies.
+
+### Solution 10
+You would get a folder **inside** a folder: `~/Bioinformatic_Fridays/practice_rsync/practice/attendees.csv` and so on, instead of `~/Bioinformatic_Fridays/practice_rsync/attendees.csv`. Without the trailing slash, `rsync` copies the folder itself into the destination. With the slash, it copies the folder's contents. (`scp -r` always behaves like the no-slash version.)

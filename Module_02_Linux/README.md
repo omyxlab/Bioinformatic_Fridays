@@ -14,7 +14,7 @@ By the end of this module, you will be able to:
 - Use pipes and redirection to build small workflows that summarise a table or a FASTQ file
 - Read and change file permissions
 - Write, run, and debug a simple shell script that takes an argument
-- Connect to a remote server with SSH, and move files to and from it with `scp`
+- Connect to a remote server with SSH, and move files to and from it with `scp` and `rsync`
 
 ## Lessons
 
@@ -26,7 +26,7 @@ By the end of this module, you will be able to:
 | 4 | [Text processing, pipes, and redirection](Lesson_4_Text_Processing_and_Pipes.md) | `>`, `>>`, `\|`, `cut`, `sort`, `uniq -c`, and building a summary from a table |
 | 5 | [Permissions](Lesson_5_Permissions.md) | Owner, group, and others; `r`, `w`, `x`; `chmod` in symbolic and numeric form |
 | 6 | [Writing shell scripts](Lesson_6_Writing_Shell_Scripts.md) | The shebang, the header, `nano`, running a script, arguments, and common errors |
-| 7 | [SSH and remote work](Lesson_7_SSH_and_Remote_Work.md) | Connecting to a server, practising there, copying files with `scp`, and checking copies with a checksum |
+| 7 | [SSH and remote work](Lesson_7_SSH_and_Remote_Work.md) | Connecting to a server, practising there, copying files with `scp` and `rsync` (and when to use which), and checking copies with a checksum |
 
 A suggested split across three sessions: Lessons 1 to 3, then Lessons 4 and 5, then Lessons 6 and 7.
 

@@ -203,6 +203,9 @@ The top of the Linux filesystem tree, written `/`; every file and directory lies
 ## root user
 The administrator account, which may do anything on the system; not the same as the root directory `/` or the directory `/root`.
 
+## rsync
+A command that copies files and folders, locally or over SSH, by comparing the two sides and sending only what differs; it can preview a copy (`-n`) and resume an interrupted one (`-P`).
+
 ## scaffold
 *(taught later, Module 7)* A set of contigs ordered and oriented relative to each other, with gaps of estimated size between them.
 
