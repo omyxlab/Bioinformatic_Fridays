@@ -22,7 +22,7 @@ Work through the modules in this order. The numbers in the folder names match th
 | [6](Module_06_Omics_QC_Trimming/README.md) | Omics, Quality Control, and Trimming | Partly written (trimming planned) |
 | [7](Module_07_Genome_Assembly/README.md) | Genome Assembly | Written |
 | [8](Module_08_Variant_Calling/README.md) | Variant Calling | Planned |
-| [9](Module_09_Programming_Python_R/README.md) | Programming for Data (Python or R) | Planned |
+| [9](Module_09_Programming_Python_R/README.md) | Programming for Data (Python or R) | R track written (Python track planned) |
 | [10](Module_10_Phylogenetics/README.md) | Phylogenetics | Planned |
 | [11](Module_11_Computational_Thinking/README.md) | Computational Thinking | Written (revision pending) |
 | [12](Module_12_Integration_and_Recap/README.md) | Integration and Recap | Written |
