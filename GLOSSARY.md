@@ -47,6 +47,9 @@ A contiguous stretch of sequence assembled from overlapping reads; an assembly i
 ## coverage
 The average number of reads covering each position in a genome, calculated as (number of reads × read length) / genome size; also called depth.
 
+## data frame
+A table held in memory in R or Python, in which each column is a vector of one type and all columns have the same length.
+
 ## de bruijn graph
 *(taught later, Module 7)* A graph built from short pieces of reads (k-mers) that short-read assemblers use to rebuild sequences.
 
@@ -70,6 +73,9 @@ The way an operating system names, stores, and finds files; on Linux it is a sin
 
 ## fingerprint
 A short code that identifies a server's SSH key; you compare it with the one your facilitator shows the first time you connect, to be sure the server is the real one.
+
+## function
+A named, reusable piece of code that takes inputs (arguments) and returns a result, such as `mean()` in R; you can also write your own.
 
 ## gene
 A region of a genome that encodes a functional product, most often a protein.
@@ -119,6 +125,9 @@ Messenger RNA: the spliced RNA copy of a gene that is translated into protein; i
 ## nomenclature
 The agreed system for naming genes, proteins, and organisms.
 
+## object
+In R, a named value created with `<-`, such as a number, a vector, a table, or a function.
+
 ## ontology
 A shared, controlled vocabulary of terms with defined relationships between them.
 
@@ -127,6 +136,9 @@ The software that sits between the hardware and your programs, sharing the hardw
 
 ## ortholog
 A homolog in a different species that diverged when the species split; the same gene in two species.
+
+## package
+A bundle of functions and documentation that extends a programming language, installed once and loaded when needed, such as `ggplot2` in R.
 
 ## package manager
 A tool that installs software together with everything it depends on, such as `apt` on Ubuntu or conda for bioinformatics tools.
@@ -160,6 +172,9 @@ A program that is running, with its own process ID, memory, and owner.
 
 ## protein
 A chain of amino acids made by translating a CDS.
+
+## r
+A free programming language for statistics and data analysis, widely used in biology for working with tables and making figures.
 
 ## read
 One piece of sequence produced by a sequencer, with a quality score for each base.
@@ -224,6 +239,18 @@ The classification of organisms into nested groups; each organism in NCBI has a 
 ## terminal
 The window you type commands into; it passes your keystrokes to the shell and shows the output.
 
+## tibble
+The tidyverse version of an R data frame; it works the same way but prints more compactly and shows the type of each column.
+
+## tidy data
+A table layout in which each row is one observation, each column is one variable, and each cell holds one value.
+
+## transition
+A point mutation between two purines (A and G) or between two pyrimidines (C and T); usually more common than transversions.
+
+## transversion
+A point mutation between a purine (A or G) and a pyrimidine (C or T).
+
 ## utr
 Untranslated region: a stretch at either end of an mRNA that is not translated into protein (5' UTR before the CDS, 3' UTR after it).
 
@@ -232,6 +259,9 @@ A named piece of stored text; you set it with `NAME=value` and read it back with
 
 ## variant
 A position where a sample differs from the reference.
+
+## vector
+In R, an ordered set of values of the same type, such as six read lengths; a single value is a vector of length one.
 
 ## wildcard
 A symbol that stands for unknown characters in a file name, such as `*` in `*.fastq`, which matches every name ending in `.fastq`.

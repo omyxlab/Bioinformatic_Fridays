@@ -1,0 +1,8 @@
+gene	start	end	product
+NP	470	2689	nucleoprotein
+VP35	3129	4151	polymerase cofactor VP35
+VP40	4479	5459	matrix protein VP40
+GP	6039	8068	spike glycoprotein
+VP30	8509	9375	minor nucleoprotein VP30
+VP24	10345	11100	membrane-associated protein VP24
+L	11581	18219	RNA polymerase L

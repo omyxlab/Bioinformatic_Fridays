@@ -34,7 +34,7 @@ Lessons and module READMEs contain **no emoji** and no decorative symbols in hea
 
 - **Modules:** `Module_<NN>_<ShortName>/` where `<NN>` is the module number as **two digits**, starting at `00`, so folders sort in teaching order. Example: `Module_00_Getting_Ready/`, `Module_01_Bioinformatics_Foundations/`.
 - **Lessons:** `Lesson_<N>_<Title_In_Title_Case>.md`, `<N>` starts at `1`. Example: `Lesson_2_Text_Processing_and_Pipes.md`. Use underscores, not spaces or hyphens.
-- **Parallel tracks:** append the track: `Lesson_3_Reading_Data_Python_Track.md`, `Lesson_3_Reading_Data_R_Track.md`.
+- **Parallel tracks:** append the track: `Lesson_3_Reading_Data_Python_Track.md`, `Lesson_3_Reading_Data_R_Track.md`. Put each track in its own subfolder of the module (`R_Track/`, `Python_Track/`) with its own `README.md`, so learners only see the track they chose. Data shared by both tracks goes in the module's `data/` folder. Files inside a track folder are two levels down, so link to the glossary as `../../GLOSSARY.md`.
 - **Supporting files (fixed names):** `README.md`, `Exercises.md`, `Solutions.md`, `GLOSSARY.md`, `File_Formats_Reference.md`.
 
 ---
