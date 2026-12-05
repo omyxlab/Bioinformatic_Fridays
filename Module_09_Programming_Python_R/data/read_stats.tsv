@@ -1,0 +1,13 @@
+file	read_type	num_reads	total_bases	min_len	mean_len	max_len	mean_quality	gc_percent
+SRR1553607_1.fastq	illumina_paired	203445	20547945	101	101.0	101	33.4	58.8
+SRR1553607_2.fastq	illumina_paired	203445	20547945	101	101.0	101	30.8	59.2
+SRR11282407_Case.fastq.gz	illumina_single	7054	3010248	402	426.7	445	43.9	53.1
+SRR11282408_Healthy.fastq.gz	illumina_single	5392	2212276	399	410.3	476	44.3	53.3
+SRR11282409_Healthy.fastq.gz	illumina_single	3716	1527935	354	411.2	453	44.7	54.0
+SRR11282410_Case.fastq.gz	illumina_single	9115	3886746	338	426.4	466	44.0	50.8
+SRR11282411_Healthy.fastq.gz	illumina_single	4058	1692143	373	417.0	445	44.2	52.9
+SRR11282412_Case.fastq.gz	illumina_single	9210	3805060	335	413.1	444	44.9	53.0
+SRR11282413_Healthy.fastq.gz	illumina_single	8357	3567096	326	426.8	444	43.8	53.9
+barcode57.fastq	nanopore	8567	12176650	3	1421.3	34441	30.9	49.1
+barcode58.fastq	nanopore	9196	13567398	13	1475.4	43663	32.1	38.8
+sample3.fastq	nanopore	2970	2445251	200	823.3	2182	34.5	47.7

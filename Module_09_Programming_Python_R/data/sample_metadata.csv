@@ -1,0 +1,8 @@
+sample_id,condition,read_file
+SRR11282407,Case,SRR11282407_Case.fastq.gz
+SRR11282408,Healthy,SRR11282408_Healthy.fastq.gz
+SRR11282409,Healthy,SRR11282409_Healthy.fastq.gz
+SRR11282410,Case,SRR11282410_Case.fastq.gz
+SRR11282411,Healthy,SRR11282411_Healthy.fastq.gz
+SRR11282412,Case,SRR11282412_Case.fastq.gz
+SRR11282413,Healthy,SRR11282413_Healthy.fastq.gz
