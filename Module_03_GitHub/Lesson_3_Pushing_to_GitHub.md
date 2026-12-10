@@ -219,7 +219,7 @@ Clone the Bioinformatic Fridays repository as an example (read-only, no login ne
 
 ```bash
 cd ~
-git clone git@github.com:wave-cu/Bioinformatic_Fridays.git
+git clone git@github.com:omyxlab/Bioinformatic_Fridays.git
 ```
 
 Output:
@@ -330,7 +330,7 @@ The list should match the commits shown on the GitHub commits page exactly, in t
 
 ### Solution 5
 ```bash
-git clone git@github.com:wave-cu/Bioinformatic_Fridays.git ~/bfridays_clone
+git clone git@github.com:omyxlab/Bioinformatic_Fridays.git ~/bfridays_clone
 cd ~/bfridays_clone
 git log --oneline | wc -l
 ```

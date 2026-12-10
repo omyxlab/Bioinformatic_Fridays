@@ -41,7 +41,7 @@ An Issue is a GitHub feature for tracking tasks, bugs, and feature requests. Iss
 
 Forking creates your own independent copy of a repository under your GitHub account.
 
-1. Go to `https://github.com/wave-cu/Bioinformatic_Fridays` in your browser.
+1. Go to `https://github.com/omyxlab/Bioinformatic_Fridays` in your browser.
 2. Click the **Fork** button in the top right corner.
 3. On the fork page, leave the default settings and click **Create fork**.
 
@@ -83,7 +83,7 @@ origin	git@github.com:YourUsername/Bioinformatic_Fridays.git (push)
 Keeping track of the original repository lets you pull in new changes from it later. By convention it is called **upstream**:
 
 ```bash
-git remote add upstream git@github.com:wave-cu/Bioinformatic_Fridays.git
+git remote add upstream git@github.com:omyxlab/Bioinformatic_Fridays.git
 git remote -v
 ```
 
@@ -91,8 +91,8 @@ Output:
 ```
 origin	git@github.com:YourUsername/Bioinformatic_Fridays.git (fetch)
 origin	git@github.com:YourUsername/Bioinformatic_Fridays.git (push)
-upstream	git@github.com:wave-cu/Bioinformatic_Fridays.git (fetch)
-upstream	git@github.com:wave-cu/Bioinformatic_Fridays.git (push)
+upstream	git@github.com:omyxlab/Bioinformatic_Fridays.git (fetch)
+upstream	git@github.com:omyxlab/Bioinformatic_Fridays.git (push)
 ```
 
 ---
@@ -173,7 +173,7 @@ GitHub even shows you the URL for creating the pull request directly.
 1. Go to `https://github.com/YourUsername/Bioinformatic_Fridays` in your browser.
 2. GitHub will show a banner: "fix-typo-readme had recent pushes — Compare & pull request". Click it.
    - If the banner is gone, click the **Pull requests** tab and then **New pull request**.
-3. The "base" should be `wave-cu/Bioinformatic_Fridays` → `main`. The "compare" should be your fork → `fix-typo-readme`.
+3. The "base" should be `omyxlab/Bioinformatic_Fridays` → `main`. The "compare" should be your fork → `fix-typo-readme`.
 4. Fill in the pull request:
    - **Title:** `Add maintenance notice to README`
    - **Description:** Explain what you changed and why. For example:
@@ -183,7 +183,7 @@ GitHub even shows you the URL for creating the pull request directly.
      ```
 5. Click **Create pull request**.
 
-The repository owner (wave-cu) will now see your pull request. They can comment, request changes, or merge it.
+The repository owner (omyxlab) will now see your pull request. They can comment, request changes, or merge it.
 
 ---
 
@@ -233,7 +233,7 @@ git fetch upstream
 
 Output:
 ```
-From github.com:wave-cu/Bioinformatic_Fridays
+From github.com:omyxlab/Bioinformatic_Fridays
  * [new branch]      main       -> upstream/main
 ```
 
@@ -302,7 +302,7 @@ The `*` marks each commit, and lines connecting them show branch and merge histo
 ## Solutions
 
 ### Solution 1
-Go to `https://github.com/YourUsername/Bioinformatic_Fridays`. The top of the page shows "This branch is up to date with wave-cu:main" or "This branch is N commit(s) behind wave-cu:main".
+Go to `https://github.com/YourUsername/Bioinformatic_Fridays`. The top of the page shows "This branch is up to date with omyxlab:main" or "This branch is N commit(s) behind omyxlab:main".
 
 ### Solution 2
 ```bash

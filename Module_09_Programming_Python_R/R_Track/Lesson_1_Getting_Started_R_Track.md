@@ -141,7 +141,7 @@ data  figures  results  scripts
 The seven practice tables live in the course repository on GitHub. This loop downloads each one into `data/`. `curl -sSL -o <file> <web address>` saves a web address to a file quietly but still reports errors.
 
 ```bash
-BASE=https://raw.githubusercontent.com/wave-cu/Bioinformatic_Fridays/main/Module_09_Programming_Python_R/data
+BASE=https://raw.githubusercontent.com/omyxlab/Bioinformatic_Fridays/main/Module_09_Programming_Python_R/data
 for f in read_stats.tsv sample_metadata.csv long_read_lengths.tsv ebola_depth.tsv ebola_variants.tsv ebola_genes.tsv acmv_blast.tsv
 do
     curl -sSL -o data/$f $BASE/$f
